@@ -1,10 +1,10 @@
 # Test Matrix and Verification
 
-This document records the verification matrix for the experimental preview release of `java-diff-utils-rs`.
+This document records the verification matrix for `java-diff-utils-rs` `1.0.0`.
 
 ## Release status
 
-This release is marked as experimental, and it is intended to be evaluated by early adopters and maintainers. The project is correctness-focused first: the public Rust test suite is green, and the Java reference behavior was checked against the upstream `java-diff-utils` implementation on a representative diff case.
+This release is the `1.0.0` public release. The public Rust test suite and doctests are green, and the Java reference behavior was checked against the upstream `java-diff-utils` implementation.
 
 ## Core suite status
 
@@ -72,15 +72,16 @@ cargo test --quiet
 
 This passes successfully on the repository state in this workspace with the following enabled-test totals:
 
-- 19 passed, 0 failed in algorithm; 1 intentionally ignored (long benchmark)
-- 6 passed, 0 failed in diff_utils_test
-- 4 passed, 0 failed in example
-- 11 passed, 0 failed in generate_unified_diff_test
-- 36 passed, 0 failed in integration_tests
-- 8 passed, 0 failed in patch
-- 52 passed, 0 failed in text
-- 42 passed, 0 failed in unifieddiff
+- 26 passed, 0 failed in `algorithm`; 1 intentionally ignored (`test_performance_problems_issue_124`)
+- 8 passed, 0 failed in `diff_utils_test`
+- 4 passed, 0 failed in `example`
+- 11 passed, 0 failed in `generate_unified_diff_test`
+- 36 passed, 0 failed in `integration_tests`
+- 8 passed, 0 failed in `patch`
+- 52 passed, 0 failed in `text`
+- 42 passed, 0 failed in `unifieddiff`
+- 7 passed, 0 failed in doc-tests
 
-Enabled test result: 178 passed, 0 failed, 1 ignored.
+Enabled test result: 194 passed, 0 failed, 1 ignored.
 
 The current workspace is a passing build for the standard cargo test command above. The verification status is tracked here so that future changes can be checked against the same benchmark and suite matrix.

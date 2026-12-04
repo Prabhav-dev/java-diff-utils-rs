@@ -123,3 +123,36 @@ fn test_diff_with_listener() {
     assert!(listener.ended, "listener.diff_end should have been called");
     assert_eq!(patch.deltas().len(), 1);
 }
+
+#[test]
+fn test_diff_simple_and_root_convenience_api() {
+    let source = vec!["alpha".to_string(), "beta".to_string(), "gamma".to_string()];
+    let target = vec!["alpha".to_string(), "delta".to_string(), "gamma".to_string()];
+
+    let simple_patch = DiffUtils::diff_simple(&source, &target);
+    assert_eq!(simple_patch.deltas().len(), 1);
+
+    let mut listener = TestListener::default();
+    let root_patch = java_diff_utils_rs::diff_with_listener(&source, &target, &mut listener);
+    assert!(listener.started);
+    assert!(listener.ended);
+    assert_eq!(root_patch.deltas().len(), 1);
+
+    let applied = java_diff_utils_rs::patch(&source, &root_patch).unwrap();
+    assert_eq!(applied, target);
+
+    let restored = java_diff_utils_rs::unpatch(&target, &root_patch).unwrap();
+    assert_eq!(restored, source);
+
+    let unified = java_diff_utils_rs::unified_diff(
+        Some("a.txt"),
+        Some("b.txt"),
+        &source,
+        &root_patch,
+        3,
+    );
+    assert!(unified.iter().any(|l| l == "--- a.txt"));
+    assert!(unified.iter().any(|l| l == "+++ b.txt"));
+    assert!(unified.iter().any(|l| l == "-beta"));
+    assert!(unified.iter().any(|l| l == "+delta"));
+}

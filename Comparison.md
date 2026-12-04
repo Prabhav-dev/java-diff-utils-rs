@@ -1,6 +1,6 @@
 # Benchmark Comparison
 
-Cross-language performance comparison for `java-diff-utils-rs` against its reference implementation (`java-diff-utils` / JGit), libgit2, and Python's standard library.
+Cross-language performance comparison for `java-diff-utils-rs` against its reference implementation (`java-diff-utils` / JGit) and libgit2.
 
 **Methodology:** 10 warmup runs, 9 measured runs per case, median timing reported. Same input data across all implementations per case. Full harness: [`Tester/test_app/src/main.rs`](Tester/test_app/src/main.rs), [`Tester/test_app/benchmarks/JavaBenchmark.java`](Tester/test_app/benchmarks/JavaBenchmark.java), [`Tester/test_app/run-benchmark.ps1`](Tester/test_app/run-benchmark.ps1).
 
@@ -60,7 +60,7 @@ Comparing Rust's `HistogramDiff` with upstream Java / Eclipse JGit's `HistogramD
 
 ## 4. Native Default Benchmark (Rust Histogram vs Java Myers)
 
-Comparison of each library's default diff algorithm configuration (`DiffUtils::diff` in Rust defaults to Histogram; `DiffUtils.diff` in Java defaults to Myers).
+Comparison of Rust's `HistogramDiff` against Java's default `MyersDiff` configuration. (Note: `DiffUtils::diff` in Rust now defaults to `MyersDiff` to match upstream `java-diff-utils`.)
 
 | Case | Rust Default (ms) | Java Default (ms) | Winner | Ratio | Rust Deltas |
 |---|---:|---:|---|---:|---:|
@@ -96,32 +96,7 @@ Benchmarking both algorithms inside Rust on identical inputs to understand trade
 
 ---
 
-## 6. Python Standard Library (`difflib.SequenceMatcher`)
-
-Benchmarking Python's built-in `difflib.SequenceMatcher` (`autojunk=False` for heuristic-free matching).
-
-| Case | Python (ms) | Python Deltas |
-|---|---:|---:|
-| 100k append | 52.898 | 1 |
-| 100k clustered | 74.494 | 3 |
-| 100k clustered edits | 72.882 | 3 |
-| 100k identical | 51.929 | 0 |
-| 100k prepend | 54.139 | 1 |
-| 250k append | 138.876 | 1 |
-| 250k identical | 139.502 | 0 |
-| 250k prepend | 141.781 | 1 |
-| 100k alternating edits | **TIMEOUT** | TIMEOUT |
-| 100k high churn | **TIMEOUT** | TIMEOUT |
-| 100k repeated | **TIMEOUT** | TIMEOUT |
-| 250k repeated | **TIMEOUT** | TIMEOUT |
-
-**Analysis:**
-- Python is ~50x–300x slower on completed cases compared to Rust.
-- **4 cases timed out:** Disabling `autojunk` creates known pathological complexity on low-cardinality/repetitive sequence matching in CPython's standard library.
-
----
-
-## 7. libgit2 (In-Process Vendored Normal Diff)
+## 6. libgit2 (In-Process Vendored Normal Diff)
 
 Measured using in-process vendored libgit2 normal (Myers-style) diff on 100k inputs.
 

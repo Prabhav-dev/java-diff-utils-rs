@@ -1,7 +1,6 @@
 //! High-level convenience functions for computing diffs, applying patches, and unpatching lists or text.
 
 use std::sync::RwLock;
-use std::hash::Hash;
 
 use crate::algorithm::myers::myers::MyersDiff;
 use crate::algorithm::{DiffAlgorithm, DiffAlgorithmFactory, DiffAlgorithmListener};
@@ -26,27 +25,32 @@ impl DiffUtils {
     ///
     /// # Algorithm
     ///
-    /// The default algorithm is [`HistogramDiff`](crate::algorithm::HistogramDiff).
-    /// It uses low-occurrence element anchors to split the sequence recursively,
-    /// and falls back to Myers' linear-space algorithm for high-entropy regions.
+    /// The default algorithm is [`MyersDiff`].
+    /// It uses an optimized quadratic-space Myers engine with dynamic diagonal growth
+    /// and thread-local workspace reuse, matching upstream `java-diff-utils`.
     ///
-    /// # Performance
-    ///
-    /// Histogram is generally faster than Myers for files with repeated structure
-    /// (e.g. source code), but Myers can be faster for high-entropy inputs where
-    /// all elements are unique. For workloads where you know the input is high-entropy,
-    /// call [`diff_with_algorithm`](Self::diff_with_algorithm) and pass a
-    /// [`MyersDiff`](crate::algorithm::myers::myers::MyersDiff) instance explicitly.
+    /// For repeated/clustered structures where unique anchor heuristics are preferred,
+    /// [`HistogramDiff`](crate::algorithm::HistogramDiff) can be used via
+    /// [`diff_with_algorithm`](Self::diff_with_algorithm).
     pub fn diff<T>(
         original: &[T],
         revised: &[T],
         progress: Option<&mut dyn DiffAlgorithmListener>,
     ) -> Patch<T>
     where
-        T: Eq + Hash + Clone + 'static,
+        T: PartialEq + Clone + 'static,
     {
         let algo = Self::get_default_algorithm::<T>();
         Self::diff_with_algorithm(original, revised, algo.as_ref(), progress, false)
+    }
+
+    /// Convenient one-liner diff without needing a progress listener parameter.
+    #[inline]
+    pub fn diff_simple<T>(original: &[T], revised: &[T]) -> Patch<T>
+    where
+        T: PartialEq + Clone + 'static,
+    {
+        Self::diff(original, revised, None)
     }
 
     pub fn diff_with_options<T>(
@@ -55,7 +59,7 @@ impl DiffUtils {
         include_equal_parts: bool,
     ) -> Patch<T>
     where
-        T: Eq + Hash + Clone + 'static,
+        T: PartialEq + Clone + 'static,
     {
         let algo = Self::get_default_algorithm::<T>();
         Self::diff_with_algorithm(original, revised, algo.as_ref(), None, include_equal_parts)
@@ -75,14 +79,18 @@ impl DiffUtils {
     ///
     /// # Note
     ///
-    /// When `equalizer` is `Some`, this method uses [`MyersDiff`] rather than the
-    /// `HistogramDiff` default, because `HistogramDiff`'s custom-equalizer path requires
-    /// `T: 'static` which is not always available. If you need `HistogramDiff` with a
-    /// custom equalizer, construct one directly:
+    /// When `equalizer` is `Some`, this method uses [`MyersDiff`] with the supplied
+    /// custom equalizer. If you need [`HistogramDiff`](crate::algorithm::HistogramDiff)
+    /// with a custom equalizer, construct one directly:
     ///
-    /// ```ignore
-    /// let algo = HistogramDiff::new().with_equalizer(|a, b| a.eq_ignore_ascii_case(b));
-    /// DiffUtils::diff_with_algorithm(&source, &target, &algo, None, false);
+    /// ```rust
+    /// use java_diff_utils_rs::{DiffUtils, HistogramDiff};
+    ///
+    /// let source = vec!["Hello", "World"];
+    /// let target = vec!["hello", "Rust"];
+    /// let algo = HistogramDiff::new().with_equalizer(|a: &&str, b: &&str| a.eq_ignore_ascii_case(b));
+    /// let patch = DiffUtils::diff_with_algorithm(&source, &target, &algo, None, false);
+    /// assert_eq!(patch.deltas().len(), 1);
     /// ```
     pub fn diff_with_equalizer<T, F>(source: &[T], target: &[T], equalizer: Option<F>) -> Patch<T>
     where
@@ -156,7 +164,7 @@ impl DiffUtils {
         }
     }
 
-    fn get_default_algorithm<T: Eq + Hash + Clone + 'static>() -> Box<dyn DiffAlgorithm<T>> {
-        Box::new(crate::algorithm::HistogramDiff::default())
+    fn get_default_algorithm<T: PartialEq + Clone + 'static>() -> Box<dyn DiffAlgorithm<T>> {
+        Box::new(MyersDiff::default())
     }
 }

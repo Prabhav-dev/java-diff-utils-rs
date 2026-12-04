@@ -6,9 +6,9 @@ This crate provides Java-compatible diff semantics in a safe, idiomatic Rust imp
 
 ## Release status
 
-This is the `0.1.0-beta.3` release.
+This is the `1.0.0` public release.
 
-The project is suitable for production validation and public use. All core algorithms, patch generation, and unified diff utilities match upstream behavior with zero unsafe code.
+The project is production-ready for public use. All core algorithms, patch generation, text row utilities, and unified diff utilities match upstream `java-diff-utils` behavior with zero unsafe code.
 
 ## Features
 
@@ -39,15 +39,14 @@ The crate strictly enforces zero unsafe code and zero Clippy suppressions:
 ## Quick start
 
 ```rust
-use java_diff_utils_rs::{DiffUtils, HistogramDiff, MyersDiff};
+use java_diff_utils_rs::{diff, patch, HistogramDiff};
 use java_diff_utils_rs::algorithm::DiffAlgorithm;
 
 let original = vec!["A", "B", "C", "D"];
 let revised = vec!["A", "X", "C", "D"];
 
-let changes = MyersDiff::default().diff(&original, &revised);
-let patch = java_diff_utils_rs::Patch::generate(&original, &revised, &changes, false);
-let applied = patch.apply_to(&original).unwrap();
+let p = diff(&original, &revised);
+let applied = patch(&original, &p).unwrap();
 assert_eq!(applied, revised);
 
 let histogram_changes = HistogramDiff::new().diff(&original, &revised);

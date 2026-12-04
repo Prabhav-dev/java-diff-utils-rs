@@ -1,5 +1,20 @@
 # Changes
 
+## 1.0.0
+
+### Changed
+
+- Promoted crate to `1.0.0` public release with a stable, idiomatic root-level convenience API (`diff`, `diff_with_listener`, `diff_lines`, `diff_inline`, `patch`, `unpatch`, `unified_diff`, `unified_diff_text`, `generate_diff_rows`) and `DiffUtils::diff_simple`.
+- Aligned `DiffUtils::diff` and `DiffUtils::diff_with_options` default algorithm with upstream `java-diff-utils` (`MyersDiff`), relaxing the element bound from `Eq + Hash` to `PartialEq + Clone + 'static`.
+- Fixed rustdoc link warning in `src/diff_utils.rs` and enabled the `DiffUtils::diff_with_equalizer` doctest.
+- Cleaned up `Cargo.toml` packaging exclusions for `crates.io` publication.
+
+### Validation
+
+- Full test suite passes: 187 integration/suite tests + 7 doc-tests passing (194 passed, 0 failed, 1 intentionally ignored long benchmark).
+- `cargo clippy --all-targets -- -D warnings` passes with zero warnings and `#![forbid(unsafe_code)]`.
+- `cargo doc --no-deps` builds with zero warnings.
+
 ## 0.1.0-beta.3
 
 ### Changed
