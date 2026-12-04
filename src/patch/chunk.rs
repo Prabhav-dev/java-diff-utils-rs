@@ -57,9 +57,15 @@ impl<T> Chunk<T> {
             return Ok(VerifyChunk::PositionOutOfTarget);
         }
 
-        for i in start_index..last_index {
+        for (i, line) in self
+            .lines
+            .iter()
+            .enumerate()
+            .take(last_index)
+            .skip(start_index)
+        {
             let target_idx = position + i;
-            if target_idx >= target.len() || target[target_idx] != self.lines[i] {
+            if target_idx >= target.len() || target[target_idx] != *line {
                 return Ok(VerifyChunk::ContentDoesNotMatchTarget);
             }
         }
